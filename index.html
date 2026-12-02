@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Yukon Solitaire</title>
+  <link rel="stylesheet" href="style.css">
+  <style>:root { --bg: #1b3d5c; --accent: #f2c14e; }</style>
+</head>
+<body>
+  <main id="game-container">
+    <canvas id="game" aria-label="Yukon Solitaire game area"></canvas>
+
+    <div class="topbar">
+      <button id="pause-btn" class="icon-btn" type="button" aria-label="Pause"></button>
+      <button id="mute-btn" class="icon-btn" type="button" aria-label="Mute"></button>
+    </div>
+
+    <!-- Menu / pausa / fine partita -->
+    <div id="overlay" class="overlay">
+      <div class="overlay-content">
+        <h1 id="overlay-title"></h1>
+        <p id="overlay-text"></p>
+        <div id="overlay-choices"></div>
+        <div id="overlay-buttons"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Percorsi SEMPRE relativi: il gioco viene pubblicato in /<nome-repo>/play/ -->
+  <script>window.PP_INFO = {"howToPlay": "Build the four foundations from Ace to King in each suit. Move any face-up card, together with all cards on top of it, onto a card one rank higher of the opposite colour, or the same suit in Russian rules. Only Kings can go into empty columns.", "controls": [{"input": "Drag", "action": "Move a card and the cards above it"}, {"input": "Tap a card", "action": "Move it automatically"}, {"input": "Undo button / Z", "action": "Take back a move"}, {"input": "A", "action": "Send cards to the foundations"}, {"input": "Esc / P", "action": "Pause"}], "tips": ["Turn over face-down cards as early as you can.", "Groups of cards do not need to be in order to move: use that to dig.", "Empty a column only when you have a King ready to fill it.", "In Russian rules, plan each suit separately."]};</script>
+  <script src="kit.js"></script>
+  <script src="art.js"></script>
+  <script src="cards.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
