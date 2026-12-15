@@ -1,8 +1,8 @@
 {
   "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
   "title": "Yukon Solitaire",
-  "description": "Play Yukon solitaire: no stock, every card on the table, and you can move whole groups of cards at once. Free solitaire in your browser.",
-  "about": "Yukon Solitaire is a cousin of Klondike with a twist that changes everything: there is no stock to draw from. All fifty-two cards are dealt into seven columns at the start, with most of them already face up, so the whole game is about planning your moves on the table.\n\nThe special rule is that you can pick up any face-up card together with every card lying on top of it, even when those cards are not in sequence. That lets you dig deep into a column to free a buried Ace or to uncover a face-down card. The card you move must still go onto a card one rank higher of the opposite colour, and only a King can start an empty column.\n\nFor a real challenge, switch to the Russian rules, where columns must be built in the same suit. Drag cards or tap them to move automatically, undo as often as you like, and watch the game finish itself once everything is in order.",
+  "description": "Play Yukon solitaire: no stock, every card on the table, and you can move whole groups of cards at once. Hints, undo and autosave. Free in your browser.",
+  "about": "Yukon Solitaire is a cousin of Klondike with a twist that changes everything: there is no stock to draw from. All fifty-two cards are dealt into seven columns at the start, with most of them already face up, so the whole game is about planning your moves on the table.\n\nThe special rule is that you can pick up any face-up card together with every card lying on top of it, even when those cards are not in sequence. That lets you dig deep into a column to free a buried Ace or to uncover a face-down card. The card you move must still go onto a card one rank higher of the opposite colour, and only a King can start an empty column.\n\nFor a real challenge, switch to the Russian rules, where columns must be built in the same suit. Drag cards or tap them to move automatically, play with the arrow keys and Enter, ask for a hint that explains the best move, undo as often as you like, and watch the game finish itself once everything is in order. Your game is saved automatically, so you can continue it later, and your best score is kept for each set of rules.",
   "howToPlay": "Build the four foundations from Ace to King in each suit. Move any face-up card, together with all cards on top of it, onto a card one rank higher of the opposite colour, or the same suit in Russian rules. Only Kings can go into empty columns.",
   "controls": [
     {
@@ -11,15 +11,23 @@
     },
     {
       "input": "Tap a card",
-      "action": "Move it automatically"
+      "action": "Move it to the best spot"
     },
     {
-      "input": "Undo button / Z",
+      "input": "Arrow keys + Enter",
+      "action": "Pick up and drop cards by keyboard"
+    },
+    {
+      "input": "H / Hint",
+      "action": "Suggest a move and explain why"
+    },
+    {
+      "input": "A / To foundations",
+      "action": "Send every possible card to the foundations"
+    },
+    {
+      "input": "Z / Undo",
       "action": "Take back a move"
-    },
-    {
-      "input": "A",
-      "action": "Send cards to the foundations"
     },
     {
       "input": "Esc / P",
@@ -44,6 +52,10 @@
     {
       "question": "What are Russian rules?",
       "answer": "The same game, but columns are built down in the same suit instead of alternating colours, which makes it much harder."
+    },
+    {
+      "question": "Can I continue a game later?",
+      "answer": "Yes. Your game is saved automatically on this device, and the start screen offers to continue it."
     }
   ],
   "category": "Card",
@@ -57,11 +69,11 @@
   "author": "PewPlay",
   "playMode": "SinglePlayer",
   "orientation": "any",
-  "cover": "cover.jpg",
+  "cover": "cover.png",
   "screenshots": [
-    "screenshots/1.jpg",
-    "screenshots/2.jpg",
-    "screenshots/3.jpg"
+    "screenshots/1.png",
+    "screenshots/2.png",
+    "screenshots/3.png"
   ],
   "added": "2026-12-01",
   "draft": false
