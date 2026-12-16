@@ -197,7 +197,7 @@
     if (hl) {
       rr(c, x - 1, y - 1, w + 2, h + 2, r);
       c.lineWidth = Math.max(2.5, w * 0.05);
-      c.strokeStyle = hl === 'sel' ? '#ffb400' : hl === 'hint' ? '#2fd47a' : '#5ab8ff';
+      c.strokeStyle = hl === 'sel' ? '#ffb400' : hl === 'hint' ? '#c9973f' : '#5ab8ff';
       c.stroke();
     }
   }

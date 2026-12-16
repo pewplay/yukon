@@ -7,6 +7,10 @@
 //  (+5 scoperta, +10 fondazione, -15 ritorno, bonus tempo a vittoria),
 //  carte disegnate da codice (cards.js), chiavi vecchie
 //  variant/played/wins/best0/best1/muted con gli stessi formati.
+//  Rifacimento: rifugio del Nord (legno scuro, coperta a quadri
+//  rossa/nera, ottone, crema, pini innevati), zero barre: regole in
+//  alto a sinistra, carte a casa grandi in alto al centro, fullscreen
+//  rosso in alto a destra anche nel menu. Single-player: niente ping.
 //  Nuovi: guscio pp-start/pp-panel, tema chiaro/scuro, Continue con
 //  salvataggio automatico, hint spiegato, rilevamento "nessuna
 //  mossa", tastiera completa, barra azioni DOM, mosse invalide
@@ -17,8 +21,9 @@
   var C = window.Cards;
   var $ = function (id) { return document.getElementById(id); };
   var canvas = $('game'), ctx = canvas.getContext('2d');
-  var startEl = $('start'), overlayEl = $('overlay'), hudEl = $('hud'),
-      cornerEl = $('corner'), barEl = $('bar'), msgEl = $('msg'), srEl = $('sr-status');
+  var startEl = $('start'), overlayEl = $('overlay'), hudEl = $('hud-mode'),
+      scoreEl = $('scoreboard'), pauseEl = $('btn-pause'), fsEl = $('btn-fullscreen'),
+      barEl = $('bar'), msgEl = $('msg'), srEl = $('sr-status');
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // ── salvataggi (prefisso gioco; vecchie chiavi intatte) ──
@@ -110,7 +115,7 @@
   function enterGame() {
     state = 'playing';
     startEl.classList.add('hidden'); overlayEl.classList.add('hidden');
-    hudEl.classList.remove('hidden'); cornerEl.classList.remove('hidden'); barEl.classList.remove('hidden');
+    hudEl.classList.remove('hidden'); scoreEl.classList.remove('hidden'); pauseEl.classList.remove('hidden'); barEl.classList.remove('hidden');
     cursor = { zone: 'tab', i: 0, idx: 0 };
     layout(); updateHud();
   }
@@ -391,34 +396,38 @@
 
   // ── geometria ──
   function layout() {
-    var land = W > H * 1.15, barH = 78;
-    var cw, ch, gap, rowY;
+    var land = W > H * 1.15, short = H <= 520;
+    var barH = short ? 62 : 88;
+    var margin = W < 560 ? 10 : 24;
+    var cw, ch, gap, rowY, foundY;
     if (land) {
-      cw = Math.min((W - 24) / 8.6, (H - 110) / 2.5, 110);
-      ch = cw * 1.42; gap = Math.max(6, (W - cw * 8) / 10);
-      rowY = 64;
+      rowY = (short ? 66 : 104) + 14;
+      var availH = H - rowY - barH;
+      cw = Math.min((W - margin * 2) / 8.55, availH / 3.55, 112);
+      ch = cw * 1.42;
+      var fw = cw * 0.8, fh = fw * 1.42;
+      gap = Math.max(6, (W - margin * 2 - cw * 7 - fw) / 7);
+      geo = { cw: cw, ch: ch, gap: gap, rowY: rowY, land: land, barH: barH, margin: margin, found: [] };
+      geo.x = function (i) { return margin + i * (cw + gap); };
+      var step = availH > fh ? (availH - fh) / 3 : fh * 0.5;
+      for (var f = 0; f < 4; f++) geo.found.push({ x: W - margin - fw, y: rowY + f * step, w: fw, h: fh });
     } else {
-      cw = Math.min((W - 24) / 7.35, (H - 250) / 5.2, 110);
-      ch = cw * 1.42; gap = Math.max(4, (W - cw * 7) / 8);
-      rowY = 104 + ch + 10;
-    }
-    geo = { cw: cw, ch: ch, gap: gap, rowY: rowY, land: land, barH: barH, found: [] };
-    var x = function (i) { return gap + i * (cw + gap); };
-    geo.x = x;
-    if (land) {
-      var fw = cw * 0.92, fh = fw * 1.42;
-      var step = Math.max(34, Math.min(fh + 10, (H - 74 - fh) / 3));
-      for (var f = 0; f < 4; f++) geo.found.push({ x: W - fw - gap, y: 64 + f * step, w: fw, h: fh });
-    } else {
-      for (var f2 = 0; f2 < 4; f2++) geo.found.push({ x: x(3 + f2), y: 104, w: cw, h: ch });
+      foundY = 146;
+      gap = 6;
+      cw = Math.min((W - margin * 2 - gap * 6) / 7, 110);
+      ch = cw * 1.42;
+      rowY = foundY + ch + 14;
+      geo = { cw: cw, ch: ch, gap: gap, rowY: rowY, land: land, barH: barH, margin: margin, foundY: foundY, found: [] };
+      geo.x = function (i) { return margin + i * (cw + gap); };
+      for (var f2 = 0; f2 < 4; f2++) geo.found.push({ x: geo.x(3 + f2), y: foundY, w: cw, h: ch });
     }
   }
   function fanStep(t) {
     var avail = H - geo.barH - geo.rowY - geo.ch - 6;
     var down = t.filter(function (c) { return !c.up; }).length, up = t.length - down;
-    var sd = geo.ch * 0.14;
+    var sd = geo.ch * 0.16;
     // ventaglio ampio fino a riempire lo spazio: le colonne Yukon sono corte
-    var su = up > 1 ? clamp((avail - down * sd) / (up - 1), geo.ch * 0.26, geo.ch * 0.8) : geo.ch * 0.52;
+    var su = up > 1 ? clamp((avail - down * sd) / (up - 1), geo.ch * 0.26, geo.ch * (geo.land ? 0.92 : 0.88)) : geo.ch * 0.52;
     var need = down * sd + Math.max(0, up - 1) * su;
     if (need > avail && need > 0) { var k = Math.max(avail, 10) / need; sd *= k; su *= k; }
     return [sd, su];
@@ -446,29 +455,71 @@
     if (!tab) return;
     layout();
     var dark = isDark();
+    // tavola del rifugio: assi di legno scuro con venature
     var g = ctx.createLinearGradient(0, 0, 0, H);
-    if (dark) { g.addColorStop(0, '#1d4a6e'); g.addColorStop(0.55, '#173a57'); g.addColorStop(1, '#102a40'); }
-    else { g.addColorStop(0, '#3d7ca8'); g.addColorStop(0.55, '#2c648f'); g.addColorStop(1, '#20506f'); }
+    if (dark) { g.addColorStop(0, '#3c2410'); g.addColorStop(0.55, '#2e1a0d'); g.addColorStop(1, '#211106'); }
+    else { g.addColorStop(0, '#5d3a1e'); g.addColorStop(0.55, '#4a2c17'); g.addColorStop(1, '#38200f'); }
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-    // aurora boreale tenue in alto + neve lontana (decoro originale)
+    var plank = Math.max(54, H / 9);
     ctx.save();
-    ctx.globalAlpha = dark ? 0.16 : 0.1;
-    for (var band = 0; band < 2; band++) {
-      ctx.fillStyle = band ? '#57c8e8' : '#3fd68f';
-      ctx.beginPath();
-      ctx.moveTo(0, 26 + band * 22);
-      for (var px = 0; px <= W; px += 40) ctx.lineTo(px, 26 + band * 22 + Math.sin(px / 190 + band * 1.7) * 16);
-      for (var px2 = W; px2 >= 0; px2 -= 40) ctx.lineTo(px2, 52 + band * 22 + Math.sin(px2 / 190 + band * 1.7) * 16);
-      ctx.closePath(); ctx.fill();
+    for (var py = plank; py < H; py += plank) {
+      ctx.fillStyle = 'rgba(0,0,0,.38)'; ctx.fillRect(0, py, W, 2);
+      ctx.fillStyle = 'rgba(255,220,170,.10)'; ctx.fillRect(0, py + 2, W, 1);
     }
-    ctx.globalAlpha = 0.5; ctx.fillStyle = '#ffffff';
-    for (var s = 0; s < 46; s++) {
-      var sx = (s * 173) % Math.max(W, 1), sy = (s * 97) % Math.max(Math.floor(H * 0.5), 1);
-      ctx.fillRect(sx, sy, 2, 2);
+    ctx.strokeStyle = 'rgba(0,0,0,.16)'; ctx.lineWidth = 1;
+    for (var gi = 0; gi < 26; gi++) {
+      var gy = ((gi * 137) % Math.max(H, 1)) + Math.sin(gi * 2.3) * 6;
+      ctx.beginPath(); ctx.moveTo(0, gy);
+      for (var gx = 0; gx <= W; gx += 90) ctx.lineTo(gx, gy + Math.sin(gx / 160 + gi) * 3);
+      ctx.stroke();
+    }
+    // neve leggera sui bordi di legno
+    ctx.fillStyle = 'rgba(246,239,224,.5)';
+    for (var sn = 0; sn < 40; sn++) {
+      var sx = (sn * 173) % Math.max(W, 1), sy = (sn * 61) % Math.max(Math.floor(H * 0.16), 1);
+      ctx.beginPath(); ctx.arc(sx, sy, sn % 3 === 0 ? 2 : 1.3, 0, Math.PI * 2); ctx.fill();
     }
     ctx.restore();
-    var v = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.35, W / 2, H / 2, Math.max(W, H) * 0.75);
-    v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.28)');
+    // coperta di lana a quadri rossa/nera sotto le carte
+    var bx = Math.max(4, geo.margin - 12);
+    var by = (geo.land ? geo.rowY : geo.foundY) - 14;
+    var bw = W - bx * 2, bh = H - geo.barH + 12 - by;
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 22; ctx.shadowOffsetY = 8;
+    ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 14);
+    ctx.fillStyle = dark ? '#6b1d1d' : '#7c2222'; ctx.fill();
+    ctx.restore();
+    ctx.save();
+    ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 14); ctx.clip();
+    var cell = Math.max(44, Math.min(76, W / 13));
+    ctx.fillStyle = 'rgba(24,12,8,.52)';
+    for (var vx = bx; vx < bx + bw; vx += cell * 2) ctx.fillRect(vx, by, cell, bh);
+    for (var hy = by; hy < by + bh; hy += cell * 2) ctx.fillRect(bx, hy, bw, cell);
+    ctx.fillStyle = 'rgba(243,229,200,.34)';
+    for (var lx = bx + cell; lx < bx + bw; lx += cell * 2) ctx.fillRect(lx, by, 2, bh);
+    for (var ly = by + cell; ly < by + bh; ly += cell * 2) ctx.fillRect(bx, ly, bw, 2);
+    // pini ricamati negli angoli della coperta + neve
+    function pine(px2, py2, ph) {
+      ctx.fillStyle = 'rgba(28,52,38,.85)';
+      for (var t = 0; t < 3; t++) {
+        var tw = ph * (0.62 - t * 0.15), ty = py2 - ph * t * 0.26;
+        ctx.beginPath();
+        ctx.moveTo(px2 - tw / 2, ty); ctx.lineTo(px2 + tw / 2, ty); ctx.lineTo(px2, ty - ph * 0.42);
+        ctx.closePath(); ctx.fill();
+      }
+      ctx.fillStyle = 'rgba(246,239,224,.75)';
+      ctx.beginPath(); ctx.ellipse(px2, py2 + 3, ph * 0.42, 4, 0, 0, Math.PI * 2); ctx.fill();
+    }
+    var ph2 = Math.min(64, Math.max(34, H * 0.09));
+    pine(bx + 26, by + bh - 8, ph2); pine(bx + bw - 26, by + bh - 8, ph2);
+    if (!geo.land) { pine(bx + 34, geo.foundY + geo.ch - 4, ph2 * 1.15); pine(bx + 92, geo.foundY + geo.ch - 4, ph2 * 0.85); }
+    ctx.restore();
+    ctx.save();
+    ctx.strokeStyle = 'rgba(243,229,200,.55)'; ctx.lineWidth = 2; ctx.setLineDash([9, 7]);
+    ctx.beginPath(); ctx.roundRect(bx + 7, by + 7, bw - 14, bh - 14, 10); ctx.stroke();
+    ctx.restore();
+    var v = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.4, W / 2, H / 2, Math.max(W, H) * 0.78);
+    v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.26)');
     ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
 
     var cw = geo.cw, ch = geo.ch, f, i, k;
@@ -479,26 +530,38 @@
       ctx.beginPath(); ctx.roundRect(x - 3, y - 3, w + 6, h + 6, w * 0.1); ctx.stroke();
       ctx.restore();
     }
+    function slotDraw(x, y, w, h, label) {
+      ctx.save();
+      ctx.beginPath(); ctx.roundRect(x, y, w, h, w * 0.09);
+      ctx.fillStyle = 'rgba(24,10,5,.38)'; ctx.fill();
+      ctx.strokeStyle = 'rgba(243,229,200,.62)'; ctx.lineWidth = 1.8;
+      ctx.setLineDash([6, 5]); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = 'rgba(243,229,200,.72)';
+      ctx.font = '800 ' + Math.round(w * 0.24) + 'px system-ui, sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(label, x + w / 2, y + h / 2);
+      ctx.restore();
+    }
     // fondazioni
     for (f = 0; f < 4; f++) {
       var p = geo.found[f], pile = found[f];
-      C.slot(ctx, p.x, p.y, p.w, p.h, 'A');
+      slotDraw(p.x, p.y, p.w, p.h, 'A');
       if (pile.length > 1) C.face(ctx, p.x, p.y, p.w, p.h, pile[pile.length - 2]);
       if (pile.length && !(drag && drag.moved && drag.src.kind === 'found' && drag.src.i === f)) {
         var top = pile[pile.length - 1], q = cardAt(top, p);
         C.face(ctx, q.x, q.y, p.w, p.h, top,
           hintMark && hintMark.src.kind === 'found' && hintMark.src.i === f ? 'hint' : null);
       }
-      if (hintMark && hintMark.dst.kind === 'found' && hintMark.dst.i === f) mark(p.x, p.y, p.w, p.h, '#f2c14e', true);
+      if (hintMark && hintMark.dst.kind === 'found' && hintMark.dst.i === f) mark(p.x, p.y, p.w, p.h, '#e3aa4a', true);
       if (kbActive && cursor.zone === 'found' && cursor.i === f) mark(p.x, p.y, p.w, p.h, '#ffffff', true);
-      if (selection && selection.kind === 'found' && selection.i === f) mark(p.x, p.y, p.w, p.h, '#ffb400', false);
+      if (selection && selection.kind === 'found' && selection.i === f) mark(p.x, p.y, p.w, p.h, '#e3aa4a', false);
     }
     // colonne
     for (i = 0; i < 7; i++) {
-      C.slot(ctx, geo.x(i), geo.rowY, cw, ch, 'K');
+      slotDraw(geo.x(i), geo.rowY, cw, ch, 'K');
       if (hintMark && hintMark.dst.kind === 'tab' && hintMark.dst.i === i) {
         var dp = tab[i].length ? tabPos(i, tab[i].length - 1) : { x: geo.x(i), y: geo.rowY };
-        mark(dp.x, dp.y, cw, ch, '#f2c14e', true);
+        mark(dp.x, dp.y, cw, ch, '#e3aa4a', true);
       }
       for (k = 0; k < tab[i].length; k++) {
         if (drag && drag.moved && drag.src.kind === 'tab' && drag.src.i === i && k >= drag.src.idx) continue;
@@ -506,9 +569,9 @@
         var hl = null;
         if (hintMark && hintMark.src.kind === 'tab' && hintMark.src.i === i && k === hintMark.src.idx) hl = 'hint';
         if (c.up) C.face(ctx, at.x, at.y, cw, ch, c, hl);
-        else C.back(ctx, at.x, at.y, cw, ch, '#2a6a3a');
+        else C.back(ctx, at.x, at.y, cw, ch, '#8e2323');
         if (kbActive && cursor.zone === 'tab' && cursor.i === i && cursor.idx === k) mark(pos.x, pos.y, cw, ch, '#ffffff', true);
-        if (selection && selection.kind === 'tab' && selection.i === i && k === selection.idx) mark(pos.x, pos.y, cw, ch, '#ffb400', false);
+        if (selection && selection.kind === 'tab' && selection.i === i && k === selection.idx) mark(pos.x, pos.y, cw, ch, '#e3aa4a', false);
       }
       if (kbActive && cursor.zone === 'tab' && cursor.i === i && !tab[i].length) mark(geo.x(i), geo.rowY, cw, ch, '#ffffff', true);
     }
@@ -545,16 +608,18 @@
     if (reduced) return;
     for (var i = 0; i < n; i++) particles.push({
       x: x, y: y, vx: (Math.random() - 0.5) * 380, vy: -Math.random() * 300 - 40,
-      life: 0.8 + Math.random() * 0.5, col: ['#f2c14e', '#ffffff', '#3fd68f', '#57c8e8'][i % 4]
+      life: 0.8 + Math.random() * 0.5, col: ['#e3aa4a', '#fff6e3', '#c22735', '#7fae8a'][i % 4]
     });
   }
 
   // ── HUD / messaggi ──
   function updateHud() {
-    $('hud-score').textContent = score + ' pts';
+    $('hud-variant').textContent = variant ? 'Russian' : 'Yukon';
     $('hud-moves').textContent = moves + ' moves · ' + fmt(time);
     var home = found ? found.reduce(function (a, f) { return a + f.length; }, 0) : 0;
-    $('hud-found').textContent = home + '/52 home' + (variant ? ' · Russian' : '');
+    $('hud-found').textContent = home + '/52';
+    $('hud-bar').style.width = (home / 52 * 100) + '%';
+    $('hud-score').textContent = score + ' pts';
     $('btn-undo').disabled = !hist || !hist.length || won;
   }
   function showMsg(txt) {
@@ -665,6 +730,7 @@
   }
   document.addEventListener('keydown', function (e) {
     var code = e.code;
+    if (code === 'Escape' && fsElement()) return; // Esc exits fullscreen, no pause
     if (code === 'KeyM') { toggleSound(); return; }
     if (state === 'paused') {
       if (code === 'Escape' || code === 'KeyP') resume();
@@ -752,7 +818,7 @@
   function toMenu() {
     state = 'menu';
     overlayEl.classList.add('hidden');
-    hudEl.classList.add('hidden'); cornerEl.classList.add('hidden'); barEl.classList.add('hidden');
+    hudEl.classList.add('hidden'); scoreEl.classList.add('hidden'); pauseEl.classList.add('hidden'); barEl.classList.add('hidden');
     msgEl.classList.add('hidden');
     refreshStart();
     startEl.classList.remove('hidden');
@@ -822,6 +888,36 @@
   });
   $('ov-menu').addEventListener('click', toMenu);
 
+  // fullscreen: red button inside the game, also in the menu.
+  // iPhone Safari has no element fullscreen: button hidden.
+  // If the request is refused (iframe without allowfullscreen) it hides.
+  var fsChangedAt = 0;
+  function fsElement() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+  function fsSupported() {
+    var el = document.documentElement;
+    return !!((document.fullscreenEnabled || document.webkitFullscreenEnabled) &&
+              (el.requestFullscreen || el.webkitRequestFullscreen));
+  }
+  function syncFs() {
+    fsChangedAt = Date.now();
+    fsEl.setAttribute('aria-label', fsElement() ? 'Exit fullscreen' : 'Enter fullscreen');
+  }
+  if (!fsSupported()) fsEl.classList.add('hidden');
+  document.addEventListener('fullscreenchange', syncFs);
+  document.addEventListener('webkitfullscreenchange', syncFs);
+  fsEl.addEventListener('click', function (e) {
+    e.currentTarget.blur();
+    try {
+      var pr;
+      if (fsElement()) pr = document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen();
+      else {
+        var el = document.documentElement;
+        pr = el.requestFullscreen ? el.requestFullscreen() : el.webkitRequestFullscreen();
+      }
+      if (pr && pr.catch) pr.catch(function () { fsEl.classList.add('hidden'); });
+    } catch (err) { fsEl.classList.add('hidden'); }
+  });
+
   function paintSound() {
     var b = $('btn-sound');
     b.setAttribute('aria-pressed', muted ? 'false' : 'true');
@@ -839,6 +935,7 @@
     if (document.hidden && state === 'playing' && !won) pause();
   });
   window.addEventListener('blur', function () {
+    if (Date.now() - fsChangedAt < 600) return; // entering/leaving fullscreen
     if (state === 'playing' && !won && !autoFreeze) pause();
   });
 
