@@ -3,48 +3,64 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#1b3d5c">
+  <meta name="theme-color" content="#4a2c17">
   <title>Yukon Solitaire</title>
   <script src="ui/pewplay-theme.js"></script>
   <link rel="stylesheet" href="ui/pewplay-ui.css">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <!-- Original PewPlay mark: a King-Queen-Jack cascade under northern
-       lights and snowy peaks, on deep blue felt. -->
+  <!-- Original PewPlay mark: a King-Queen cascade on a red-and-black
+       buffalo-plaid blanket, with snowy pines in a northern cabin. -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <defs>
       <symbol id="i-yukon" viewBox="0 0 100 100">
-        <rect width="100" height="100" rx="20" fill="#173a57"/>
-        <path d="M6 26c16-14 30 4 46-6 14-9 26-2 42-10v10c-16 8-28 1-42 10-16 10-30-8-46 6z" fill="#3fd68f" opacity=".55"/>
-        <path d="M6 34c16-14 30 4 46-6 14-9 26-2 42-10v7c-16 8-28 1-42 10-16 10-30-8-46 6z" fill="#57c8e8" opacity=".45"/>
-        <path d="M0 100 22 66l14 18 18-26 16 22 12-14 18 34z" fill="#dcecf5"/>
-        <rect x="24" y="30" width="27" height="38" rx="4" fill="#fffdf8" transform="rotate(-7 37 49)"/>
-        <text x="29" y="45" font-family="system-ui,sans-serif" font-size="15" font-weight="800" fill="#1c1f2b" transform="rotate(-7 37 49)">K</text>
-        <path d="M38 56c4 5 7 8 7 11 0 2-2 4-4 3l2 5H33l2-5c-2 1-4-1-4-3 0-3 3-6 7-11z" fill="#1c1f2b" transform="rotate(-7 37 49)"/>
-        <rect x="42" y="38" width="27" height="38" rx="4" fill="#fffdf8" transform="rotate(4 55 57)"/>
-        <text x="47" y="53" font-family="system-ui,sans-serif" font-size="15" font-weight="800" fill="#d2273f" transform="rotate(4 55 57)">Q</text>
-        <path d="M56 72c-8-6-11-10-8-14 2-3 6-3 8 0 2-3 6-3 8 0 3 4 0 8-8 14z" fill="#d2273f" transform="rotate(4 55 57)"/>
+        <rect width="100" height="100" rx="18" fill="#7c2222"/>
+        <path d="M0 18h100M0 50h100M0 82h100" stroke="#241612" stroke-width="15" opacity=".55"/>
+        <path d="M18 0v100M50 0v100M82 0v100" stroke="#241612" stroke-width="15" opacity=".55"/>
+        <path d="M0 34h100M34 0v100" stroke="#f3e5c8" stroke-width="2" opacity=".7"/>
+        <path d="M4 100 16 72l6 12 7-18 8 34zM70 100l9-26 6 12 7-16 8 30z" fill="#274435"/>
+        <path d="M0 100h100l-14-9H18z" fill="#f6efe0"/>
+        <rect x="25" y="24" width="28" height="40" rx="4" fill="#fffaf0" transform="rotate(-7 39 44)"/>
+        <text x="30" y="40" font-family="system-ui,sans-serif" font-size="15" font-weight="800" fill="#1c1f2b" transform="rotate(-7 39 44)">K</text>
+        <path d="M40 50c4 5 7 8 7 11 0 2-2 4-4 3l2 5H35l2-5c-2 1-4-1-4-3 0-3 3-6 7-11z" fill="#1c1f2b" transform="rotate(-7 39 44)"/>
+        <rect x="47" y="34" width="28" height="40" rx="4" fill="#fffaf0" transform="rotate(5 61 54)"/>
+        <text x="52" y="50" font-family="system-ui,sans-serif" font-size="15" font-weight="800" fill="#c22735" transform="rotate(5 61 54)">Q</text>
+        <path d="M62 68c-8-6-11-10-8-14 2-3 6-3 8 0 2-3 6-3 8 0 3 4 0 8-8 14z" fill="#c22735" transform="rotate(5 61 54)"/>
       </symbol>
     </defs>
   </svg>
 
   <main id="app">
-    <canvas id="game" role="img" aria-label="Yukon Solitaire table: seven columns of cards and four foundations at the top. There is no stock. Drag or tap any face-up card to move it with every card on top of it, or use the arrow keys and Enter."></canvas>
+    <canvas id="game" role="img" aria-label="Yukon Solitaire table: seven columns of cards and four foundations. There is no stock. Drag or tap any face-up card to move it with every card on top of it, or use the arrow keys and Enter."></canvas>
     <p id="sr-status" class="sr-only" aria-live="polite"></p>
 
-    <div id="hud" class="hidden">
-      <span id="hud-score" class="chip">0 pts</span>
-      <span id="hud-moves" class="chip">0 moves · 0:00</span>
-      <span id="hud-found" class="chip">0/52 home</span>
+    <div id="hud-mode" class="hidden">
+      <div class="mode-name" id="hud-variant">Yukon</div>
+      <div class="mode-sub" id="hud-moves">0 moves · 0:00</div>
     </div>
 
-    <div id="corner" class="hidden">
-      <button id="btn-pause" class="pp-iconbtn" type="button" aria-label="Pause">
+    <div id="scoreboard" class="hidden" aria-live="off">
+      <div class="sb-main">
+        <div class="sb-name">Cards home</div>
+        <div class="sb-score" id="hud-found">0/52</div>
+      </div>
+      <div class="sb-side">
+        <span class="sb-label">Foundations A→K</span>
+        <span class="sb-bar"><i id="hud-bar"></i></span>
+        <span class="sb-label" id="hud-score">0 pts</span>
+      </div>
+    </div>
+
+    <div class="topbar">
+      <button id="btn-pause" class="pp-iconbtn hidden" type="button" aria-label="Pause">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>
       </button>
       <button id="btn-sound" class="pp-iconbtn" type="button" aria-label="Sound on" aria-pressed="true">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7" fill="none" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+      <button id="btn-fullscreen" class="pp-iconbtn" type="button" aria-label="Enter fullscreen">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
     </div>
 
@@ -53,7 +69,7 @@
     <nav id="bar" class="hidden" aria-label="Game actions">
       <button id="btn-undo" class="bar-btn" type="button">Undo</button>
       <button id="btn-hint" class="bar-btn" type="button">Hint</button>
-      <button id="btn-auto" class="bar-btn" type="button">To foundations</button>
+      <button id="btn-auto" class="bar-btn" type="button">Foundations</button>
       <button id="btn-new" class="bar-btn" type="button">New game</button>
     </nav>
 
@@ -63,19 +79,19 @@
           <svg class="pp-icon" viewBox="0 0 100 100" aria-hidden="true"><use href="#i-yukon"/></svg>
           <div>
             <h1 id="start-title" class="pp-start-title">Yukon Solitaire</h1>
-            <p class="pp-start-lead">No stock: all 52 cards are on the table. Move any face-up card together with everything on top of it, even if it is not in order.</p>
+            <p class="pp-start-lead">No stock: all 52 cards lie on the cabin blanket. Move any face-up card with everything on top of it, even out of sequence. The red button top-right is fullscreen.</p>
           </div>
         </header>
         <div class="pp-modes">
           <article class="pp-mode">
-            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid meet" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#1f4e74"/><path d="M0 18c24-14 40 4 64-6 22-9 40-2 62-10 14-5 24-2 34-6v9c-10 4-20 1-34 6-22 8-40 1-62 10-24 10-40-8-64 6z" fill="#3fd68f" opacity=".5"/><rect x="30" y="22" width="30" height="42" rx="4" fill="#fffdf8"/><text x="36" y="38" font-family="system-ui,sans-serif" font-size="16" font-weight="800" fill="#1c1f2b">K</text><rect x="58" y="30" width="30" height="42" rx="4" fill="#fffdf8"/><text x="64" y="46" font-family="system-ui,sans-serif" font-size="16" font-weight="800" fill="#d2273f">Q</text><rect x="86" y="38" width="30" height="42" rx="4" fill="#fffdf8"/><text x="92" y="54" font-family="system-ui,sans-serif" font-size="16" font-weight="800" fill="#1c1f2b">J</text></svg>
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid meet" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#7c2222"/><path d="M0 16h160M0 46h160M0 76h160" stroke="#241612" stroke-width="14" opacity=".55"/><path d="M24 0v90M64 0v90M104 0v90M144 0v90" stroke="#241612" stroke-width="14" opacity=".55"/><path d="M0 31h160M44 0v90" stroke="#f3e5c8" stroke-width="1.6" opacity=".65"/><rect x="30" y="20" width="30" height="43" rx="4" fill="#fffaf0"/><text x="36" y="37" font-family="system-ui,sans-serif" font-size="16" font-weight="800" fill="#1c1f2b">K</text><rect x="59" y="27" width="30" height="43" rx="4" fill="#fffaf0"/><text x="65" y="44" font-family="system-ui,sans-serif" font-size="16" font-weight="800" fill="#c22735">Q</text><rect x="88" y="34" width="30" height="43" rx="4" fill="#fffaf0"/><text x="94" y="51" font-family="system-ui,sans-serif" font-size="16" font-weight="800" fill="#1c1f2b">J</text></svg>
             <h2 id="card0-title" class="pp-mode-title">Yukon</h2>
             <p id="card0-text" class="pp-mode-text">Build down in alternating colours. Dig deep to free buried Aces.</p>
             <button id="btn-play" class="pp-btn primary" type="button">Play Yukon</button>
             <button id="btn-play-alt" class="pp-btn ghost hidden" type="button">New Yukon game instead</button>
           </article>
           <article class="pp-mode">
-            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid meet" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#122f47"/><path d="M0 90 34 48l20 24 26-34 22 28 18-20 40 44z" fill="#dcecf5"/><rect x="34" y="20" width="30" height="42" rx="4" fill="#fffdf8"/><text x="40" y="36" font-family="system-ui,sans-serif" font-size="16" font-weight="800" fill="#d2273f">K</text><rect x="62" y="28" width="30" height="42" rx="4" fill="#fffdf8"/><text x="68" y="44" font-family="system-ui,sans-serif" font-size="16" font-weight="800" fill="#d2273f">Q</text><rect x="90" y="36" width="30" height="42" rx="4" fill="#fffdf8"/><text x="96" y="52" font-family="system-ui,sans-serif" font-size="16" font-weight="800" fill="#d2273f">J</text></svg>
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid meet" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#4a2c17"/><path d="M0 22h160M0 45h160M0 68h160" stroke="#2e1a0d" stroke-width="3"/><path d="M0 90 28 52l14 20 20-30 18 24 16-18 24 42z" fill="#e9eef0"/><path d="M8 90l10-28 5 10 6-14 7 32zM126 90l9-24 5 9 6-13 7 28z" fill="#274435"/><rect x="38" y="16" width="30" height="43" rx="4" fill="#fffaf0"/><text x="44" y="33" font-family="system-ui,sans-serif" font-size="16" font-weight="800" fill="#c22735">K</text><rect x="66" y="23" width="30" height="43" rx="4" fill="#fffaf0"/><text x="72" y="40" font-family="system-ui,sans-serif" font-size="16" font-weight="800" fill="#c22735">Q</text><rect x="94" y="30" width="30" height="43" rx="4" fill="#fffaf0"/><text x="100" y="47" font-family="system-ui,sans-serif" font-size="16" font-weight="800" fill="#c22735">J</text></svg>
             <h2 class="pp-mode-title">Russian</h2>
             <p id="card1-text" class="pp-mode-text">Build down in the same suit. Much harder: plan each suit separately.</p>
             <button id="btn-mode1" class="pp-btn primary" type="button">Play Russian</button>
