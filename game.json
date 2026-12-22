@@ -1,9 +1,10 @@
 {
   "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
   "title": "Yukon Solitaire",
-  "description": "Play Yukon solitaire on a cabin blanket: no stock, all 52 cards on the table, and any face-up card moves with everything on top of it. Hints, undo and autosave. Free in your browser.",
-  "about": "Yukon Solitaire is a cousin of Klondike with a twist that changes everything: there is no stock to draw from. All fifty-two cards are dealt into seven columns at the start, with most of them already face up, so the whole game is about planning your moves on the table.\n\nThe special rule is that you can pick up any face-up card together with every card lying on top of it, even when those cards are not in sequence. That lets you dig deep into a column to free a buried Ace or to uncover a face-down card. The card you move must still go onto a card one rank higher of the opposite colour, and only a King can start an empty column.\n\nFor a real challenge, switch to the Russian rules, where columns must be built in the same suit. Drag cards or tap them to move automatically, play with the arrow keys and Enter, ask for a hint that explains the best move, send every possible card home with the Foundations button, undo as often as you like, and watch the game finish itself once everything is in order. The red button in the top-right corner switches to fullscreen, in the menu too. Your game is saved automatically, so you can continue it later, and your best score is kept for each set of rules.",
-  "howToPlay": "Build the four foundations from Ace to King in each suit. Move any face-up card, together with all cards on top of it (even out of sequence), onto a card one rank higher of the opposite colour, or the same suit in Russian rules. Only a King, alone or heading a group, can start an empty column.",
+  "seoTitle": "Yukon Solitaire: Free Online Card Game",
+  "description": "Yukon Solitaire is a free online card game with no stock: move any face-up stack, plan ahead and try Russian rules, with hints and undo.",
+  "about": "Yukon Solitaire is a cousin of Klondike with a twist that changes everything: there is no stock to draw from. All fifty-two cards are dealt into seven columns at the start, with most of them already face up, so the whole game is about planning your moves on the table.\n\nThe special rule is that you can pick up any face-up card together with every card lying on top of it, even when those cards are not in sequence. That lets you dig deep into a column to free a buried Ace or to uncover a face-down card. The card you move must still go onto a card one rank higher of the opposite colour, and only a King can start an empty column.\n\nFor a real challenge, switch to the Russian rules, where columns must be built in the same suit. Drag cards or tap them to move automatically, play with the arrow keys and Enter, ask for a hint that explains the best move, send every possible card home with the Foundations button, undo as often as you like, and watch the game finish itself once everything is in order. Your game is saved automatically, so you can continue it later, and your best score is kept for each set of rules.",
+  "howToPlay": "The goal of Yukon Solitaire is to build all four foundations from Ace to King by suit. All 52 cards are dealt into seven columns, with no stock to draw from. You can move any face-up card together with every card above it, even when they are out of sequence.\n\nThe card you move must go onto a card one rank higher in the opposite colour. Under Russian rules, it must be the same suit. Only a King, alone or leading a group, can fill an empty column. You win once every card reaches the foundations. Hints explain the best move, Undo takes moves back and the Foundations button sends up every possible card. Your game and best score for each rule set are saved.",
   "controls": [
     {
       "input": "Drag",
@@ -45,6 +46,10 @@
     "In Russian rules, plan each suit separately."
   ],
   "faq": [
+    {
+      "question": "How do you play Yukon Solitaire?",
+      "answer": "Move face-up cards between columns to uncover hidden ones and free Aces. Build downward in alternating colours, then move each suit to its foundation from Ace up to King."
+    },
     {
       "question": "Is Yukon Solitaire free to play?",
       "answer": "Yes. Yukon Solitaire is free and runs in your browser, with no download or account."
